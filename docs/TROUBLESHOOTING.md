@@ -88,7 +88,7 @@ Open the build log link in WebForge or the failed run in the repo's **Actions** 
 Choose the folder that directly contains `index.html` and upload again.
 
 **"Copy manifest build files" failed or `.webforge/manifest.json` is missing**
-The workflow copies only files listed in `.webforge/manifest.json` into the APK. Upload again with WebForge to recreate the manifest. A manifest that lists `.github`/`.webforge`, unsafe paths, missing files or no files fails the build by design; do not edit it by hand.
+The workflow copies only files listed in `.webforge/manifest.json` into the APK. `.github/` and `.webforge/` entries, such as the uploaded workflow file, are skipped. Upload again with WebForge if the manifest is missing. A manifest with unsafe paths, missing build files or no build files fails the build by design; do not edit it by hand.
 
 **"Ensure debug keystore" failed**
 The workflow checks the latest branch head and must generate, commit and push `.webforge/debug.keystore` the first time. Check that:
@@ -129,7 +129,7 @@ The key is stored at `.webforge/debug.keystore` in your private repo. Anyone wit
 
 Open an issue at [github.com/djkaif/webforge/issues](https://github.com/djkaif/webforge/issues) with:
 
-- Acode version and WebForge version (`1.2.1`)
+- Acode version and WebForge version (`1.2.2`)
 - What you did and the exact error text
 - The failing GitHub Actions step and relevant log lines
 - Fine-grained or classic token (never the token itself)

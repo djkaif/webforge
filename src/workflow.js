@@ -188,8 +188,7 @@ jobs:
               process.exit(1);
             }
             if (parts[0] === ".github" || parts[0] === ".webforge") {
-              console.error("::error::Reserved path in manifest: " + entry);
-              process.exit(1);
+              continue;
             }
             const src = path.join(root, ...parts);
             let stat;

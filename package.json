@@ -1,6 +1,6 @@
 {
   "name": "webforge",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Turn a static web build into an Android APK with GitHub Actions",
   "main": "dist/main.js",
   "author": "djkaif",

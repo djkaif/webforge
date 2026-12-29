@@ -2,6 +2,18 @@
 
 All notable changes to WebForge are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.2] - 2026-12-29
+
+### Fixed
+
+- `Copy manifest build files` now skips `.github/` and `.webforge/` entries in the upload manifest, including the uploaded `.github/workflows/webforge-build.yml`, instead of failing the build; unsafe and missing build paths still fail
+- Added a regression test that generates the manifest with the real `uploadFilesToRepo` (mocked fetch) and runs the real copy-step script on it
+
+### Testing
+
+- `npm test` passes 67/67 tests locally and `npm run build` succeeds locally
+- The updated workflow has not yet been re-run on real GitHub Actions
+
 ## [1.2.1] - 2026-12-29
 
 ### Added
