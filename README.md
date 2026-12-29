@@ -60,7 +60,7 @@ Copy `plugin.zip` to your phone, then:
 
 Find fixes for sidebar, token, upload, build and APK problems in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
-If you open an issue, include your Acode version, WebForge version (`1.0.0`), the exact error and the failing workflow step. Never post your token or private repo contents.
+If you open an issue, include your Acode version, WebForge version (`1.0.1`), the exact error and the failing workflow step. Never post your token or private repo contents.
 
 ## Development
 

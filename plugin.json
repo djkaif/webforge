@@ -3,7 +3,7 @@
   "id": "com.djkaif.webforge",
   "name": "WebForge",
   "main": "main.js",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "readme": "PLUGIN_README.md",
   "changelogs": "CHANGELOG.md",
   "icon": "icon.png",
