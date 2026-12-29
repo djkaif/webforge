@@ -1,0 +1,21 @@
+{
+  "$schema": "https://acode.app/schema/plugin/v0.1.0.json",
+  "id": "com.djkaif.webforge",
+  "name": "WebForge",
+  "main": "main.js",
+  "version": "1.0.0",
+  "readme": "PLUGIN_README.md",
+  "changelogs": "CHANGELOG.md",
+  "icon": "icon.png",
+  "files": [],
+  "minVersionCode": 290,
+  "license": "MIT",
+  "keywords": ["android", "apk", "github-actions", "capacitor", "web"],
+  "price": 0,
+  "permissions": [],
+  "author": {
+    "name": "djkaif",
+    "email": "",
+    "github": "djkaif"
+  }
+}

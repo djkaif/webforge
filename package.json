@@ -1,0 +1,21 @@
+{
+  "name": "webforge",
+  "version": "1.0.0",
+  "description": "Turn a static web build into an Android APK with GitHub Actions",
+  "main": "dist/main.js",
+  "author": "djkaif",
+  "license": "MIT",
+  "dependencies": {
+    "acode-plugin-types": "^1.12.9",
+    "html-tag-js": "^2.4.15"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.2",
+    "jszip": "^3.10.1"
+  },
+  "scripts": {
+    "dev": "node esbuild.config.mjs --serve",
+    "build": "node esbuild.config.mjs"
+  },
+  "browserslist": "cover 100%,not android < 5"
+}

@@ -1,0 +1,12 @@
+# Dependencies and build output
+node_modules
+yarn.lock
+dist
+dist.zip
+plugin.zip
+
+# Internal working files (not part of the public repository)
+/AGENTS.md
+/.README.md
+/docs/NOTES.md
+/docs/PROGRESS.md
