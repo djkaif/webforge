@@ -88,9 +88,18 @@ test("workflow YAML has the expected trigger, permissions, tools and steps", () 
 		`"@capacitor/android": "9.2.1"`,
 		`"@capacitor/cli": "9.2.1"`,
 		`"@capacitor/core": "9.2.1"`,
+		"name: Ensure debug keystore",
+		"KEYSTORE_PATH=\".webforge/debug.keystore\"",
+		"git fetch --no-tags --depth=1 origin \"refs/heads/$BRANCH\"",
+		"Refusing to overwrite",
+		"Add WebForge debug keystore [skip ci]",
 		"name: Copy manifest build files",
 		".webforge/manifest.json is missing",
 		'if [ ! -f "$APP_DIR/www/index.html" ]; then',
+		"webforge-debug.keystore",
+		"signingConfigs {",
+		"signingConfig signingConfigs.debug",
+		".webforge/debug.keystore is missing or empty",
 		"webDir: \"www\"",
 		"androidScheme: \"https\"",
 		"npm install --no-audit --no-fund",
@@ -285,5 +294,236 @@ test("workflow copy step rejects reserved paths and missing listed files", () =>
 		const unsafe = runCopyStep(repoDir, runnerTemp);
 		assert.notEqual(unsafe.status, 0);
 		assert.match(`${unsafe.stdout}\n${unsafe.stderr}`, /Unsafe path/);
+	});
+});
+
+function runGit(args, cwd) {
+	const result = spawnSync("git", args, { cwd, encoding: "utf8" });
+	assert.equal(
+		result.status,
+		0,
+		`git ${args.join(" ")} failed:\n${result.stdout}\n${result.stderr}`,
+	);
+	return result.stdout.trim();
+}
+
+function setupKeystoreRepo(dir, { keyAtHead = false } = {}) {
+	const seed = path.join(dir, "seed");
+	const origin = path.join(dir, "origin.git");
+	const work = path.join(dir, "repo");
+	runGit(["init", "-b", "main", seed], dir);
+	runGit(["config", "user.name", "Test"], seed);
+	runGit(["config", "user.email", "test@example.com"], seed);
+	writeFiles(seed, {
+		"index.html": "<h1>hi</h1>",
+		".webforge/manifest.json": JSON.stringify({
+			version: 1,
+			files: ["index.html"],
+		}),
+	});
+	runGit(["add", "."], seed);
+	runGit(["commit", "-m", "initial"], seed);
+	const initialSha = runGit(["rev-parse", "HEAD"], seed);
+	let latestSha = initialSha;
+	if (keyAtHead) {
+		writeFiles(seed, { ".webforge/debug.keystore": "EXISTING-KEYSTORE" });
+		runGit(["add", ".webforge/debug.keystore"], seed);
+		runGit(["commit", "-m", "add existing keystore"], seed);
+		latestSha = runGit(["rev-parse", "HEAD"], seed);
+	}
+	runGit(["init", "--bare", "-b", "main", origin], dir);
+	runGit(
+		["--git-dir", origin, "fetch", seed, "main:refs/heads/main"],
+		dir,
+	);
+	runGit(["clone", origin, work], dir);
+	runGit(["config", "user.name", "Test"], work);
+	runGit(["config", "user.email", "test@example.com"], work);
+	return { origin, work, initialSha, latestSha };
+}
+
+function installFakeKeytool(dir) {
+	const bin = path.join(dir, "bin");
+	const log = path.join(dir, "keytool.log");
+	const realGit = spawnSync("which", ["git"], { encoding: "utf8" }).stdout.trim();
+	fs.mkdirSync(bin, { recursive: true });
+	fs.writeFileSync(
+		path.join(bin, "keytool"),
+		`#!/usr/bin/env bash
+set -euo pipefail
+printf 'called\\n' >> "\${FAKE_KEYTOOL_LOG}"
+out=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -keystore) out="$2"; shift 2 ;;
+    *) shift ;;
+  esac
+done
+if [ -z "$out" ]; then
+  echo "missing -keystore" >&2
+  exit 2
+fi
+printf 'GENERATED-KEYSTORE-CONTENT' > "$out"
+`,
+		{ mode: 0o755 },
+	);
+	fs.writeFileSync(
+		path.join(bin, "git"),
+		`#!/usr/bin/env bash
+set -euo pipefail
+REAL_GIT="\${REAL_GIT:?}"
+has_c=0
+dir="$PWD"
+if [ "\${1:-}" = "-C" ]; then
+  has_c=1
+  dir="$2"
+  shift 2
+fi
+if [ "\${1:-}" = "push" ]; then
+  if [ "\${FAKE_GIT_PUSH_FAIL:-}" = "1" ]; then
+    echo "simulated push failure" >&2
+    exit 1
+  fi
+  remote="$2"
+  refspec="$3"
+  branch="\${refspec#*:refs/heads/}"
+  remote_url="$("$REAL_GIT" -C "$dir" remote get-url "$remote")"
+  sha="$("$REAL_GIT" -C "$dir" rev-parse "\${refspec%%:*}")"
+  exec "$REAL_GIT" --git-dir="$remote_url" fetch "$dir" "$sha:refs/heads/$branch"
+fi
+if [ "$has_c" = "1" ]; then
+  exec "$REAL_GIT" -C "$dir" "$@"
+fi
+exec "$REAL_GIT" "$@"
+`,
+		{ mode: 0o755 },
+	);
+	return { bin, log, realGit };
+}
+
+function runKeystoreStep(repoDir, { bin, log, realGit } = {}) {
+	const yaml = buildWorkflowYaml(config);
+	const script = extractRunStep(yaml, "Ensure debug keystore");
+	return spawnSync("bash", ["-c", script], {
+		cwd: repoDir,
+		env: {
+			...process.env,
+			GITHUB_REF_NAME: "main",
+			FAKE_KEYTOOL_LOG: log || path.join(repoDir, "unused-keytool.log"),
+			REAL_GIT: realGit || "",
+			PATH: bin ? `${bin}:${process.env.PATH}` : process.env.PATH,
+		},
+		encoding: "utf8",
+	});
+}
+
+test("debug keystore step generates and commits a key on the first build", () => {
+	withTempDir((dir) => {
+		const { origin, work, initialSha } = setupKeystoreRepo(dir);
+		const keytool = installFakeKeytool(dir);
+		const result = runKeystoreStep(work, keytool);
+		assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+		assert.equal(fs.existsSync(keytool.log), true);
+		assert.equal(
+			fs.readFileSync(path.join(work, ".webforge/debug.keystore"), "utf8"),
+			"GENERATED-KEYSTORE-CONTENT",
+		);
+		const latestSha = runGit(["rev-parse", "main"], origin);
+		assert.notEqual(latestSha, initialSha);
+		assert.equal(
+			runGit(["rev-parse", "main^"], origin),
+			initialSha,
+		);
+		assert.equal(
+			runGit(["show", "main:.webforge/debug.keystore"], origin),
+			"GENERATED-KEYSTORE-CONTENT",
+		);
+		assert.match(
+			runGit(["log", "-1", "--format=%s", "main"], origin),
+			/\[skip ci\]/,
+		);
+	});
+});
+
+test("debug keystore step reuses an existing key without generating or committing", () => {
+	withTempDir((dir) => {
+		const { origin, work, latestSha } =
+			setupKeystoreRepo(dir, { keyAtHead: true });
+		const keytool = installFakeKeytool(dir);
+		const result = runKeystoreStep(work, keytool);
+		assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+		assert.equal(fs.existsSync(keytool.log), false);
+		assert.equal(
+			fs.readFileSync(path.join(work, ".webforge/debug.keystore"), "utf8"),
+			"EXISTING-KEYSTORE",
+		);
+		assert.equal(runGit(["rev-parse", "main"], origin), latestSha);
+		assert.match(result.stdout, /Using existing \.webforge\/debug\.keystore/);
+	});
+});
+
+test("debug keystore step restores the latest key when rerunning an old commit", () => {
+	withTempDir((dir) => {
+		const { origin, work, initialSha, latestSha } =
+			setupKeystoreRepo(dir, { keyAtHead: true });
+		runGit(["checkout", "--detach", initialSha], work);
+		assert.equal(
+			fs.existsSync(path.join(work, ".webforge/debug.keystore")),
+			false,
+		);
+		const keytool = installFakeKeytool(dir);
+		const result = runKeystoreStep(work, keytool);
+		assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+		assert.equal(fs.existsSync(keytool.log), false);
+		assert.equal(
+			fs.readFileSync(path.join(work, ".webforge/debug.keystore"), "utf8"),
+			"EXISTING-KEYSTORE",
+		);
+		assert.equal(runGit(["rev-parse", "main"], origin), latestSha);
+	});
+});
+
+test("debug keystore step refuses to overwrite a local key missing from the latest branch", () => {
+	withTempDir((dir) => {
+		const { origin, work, initialSha } = setupKeystoreRepo(dir);
+		writeFiles(work, { ".webforge/debug.keystore": "LOCAL-ONLY-KEYSTORE" });
+		const keytool = installFakeKeytool(dir);
+		const result = runKeystoreStep(work, keytool);
+		assert.notEqual(result.status, 0);
+		assert.match(
+			`${result.stdout}\n${result.stderr}`,
+			/Refusing to overwrite/,
+		);
+		assert.equal(fs.existsSync(keytool.log), false);
+		assert.equal(
+			fs.readFileSync(path.join(work, ".webforge/debug.keystore"), "utf8"),
+			"LOCAL-ONLY-KEYSTORE",
+		);
+		assert.equal(runGit(["rev-parse", "main"], origin), initialSha);
+	});
+});
+
+test("debug keystore step fails the build when pushing a newly generated key fails", () => {
+	withTempDir((dir) => {
+		const { origin, work, initialSha } = setupKeystoreRepo(dir);
+		const keytool = installFakeKeytool(dir);
+		const yaml = buildWorkflowYaml(config);
+		const script = extractRunStep(yaml, "Ensure debug keystore");
+		const result = spawnSync("bash", ["-c", script], {
+			cwd: work,
+			env: {
+				...process.env,
+				GITHUB_REF_NAME: "main",
+				FAKE_KEYTOOL_LOG: keytool.log,
+				FAKE_GIT_PUSH_FAIL: "1",
+				REAL_GIT: keytool.realGit,
+				PATH: `${keytool.bin}:${process.env.PATH}`,
+			},
+			encoding: "utf8",
+		});
+		assert.notEqual(result.status, 0);
+		assert.match(`${result.stdout}\n${result.stderr}`, /Could not push/);
+		assert.equal(fs.existsSync(keytool.log), true);
+		assert.equal(runGit(["rev-parse", "main"], origin), initialSha);
 	});
 });

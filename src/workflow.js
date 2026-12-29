@@ -64,6 +64,86 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Ensure debug keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH=".webforge/debug.keystore"
+          KEYSTORE_DIR=".webforge"
+          BRANCH="\${GITHUB_REF_NAME:?Missing branch name}"
+          TMP_WORKTREE=""
+          TMP_KEYSTORE=""
+          cleanup() {
+            if [ -n "$TMP_WORKTREE" ] && [ -d "$TMP_WORKTREE" ]; then
+              rm -rf "$TMP_WORKTREE"
+            fi
+            if [ -n "$TMP_KEYSTORE" ] && [ -e "$TMP_KEYSTORE" ]; then
+              rm -f "$TMP_KEYSTORE"
+            fi
+          }
+          trap cleanup EXIT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags --depth=1 origin "refs/heads/$BRANCH"
+          LATEST_SHA="$(git rev-parse FETCH_HEAD)"
+          echo "Latest branch head: $LATEST_SHA"
+          if git cat-file -e "$LATEST_SHA:$KEYSTORE_PATH" 2>/dev/null; then
+            if [ -e "$KEYSTORE_PATH" ]; then
+              if ! cmp -s "$KEYSTORE_PATH" <(git show "$LATEST_SHA:$KEYSTORE_PATH"); then
+                echo "::error::Local .webforge/debug.keystore differs from the latest branch head. Refusing to overwrite an existing keystore."
+                exit 1
+              fi
+            else
+              mkdir -p "$KEYSTORE_DIR"
+              git show "$LATEST_SHA:$KEYSTORE_PATH" > "$KEYSTORE_PATH"
+            fi
+            echo "Using existing .webforge/debug.keystore from latest branch head $LATEST_SHA."
+            exit 0
+          fi
+          if [ -e "$KEYSTORE_PATH" ]; then
+            echo "::error::An existing .webforge/debug.keystore is present in the checkout but not at the latest branch head. Refusing to overwrite it."
+            exit 1
+          fi
+          mkdir -p "$KEYSTORE_DIR"
+          TMP_KEYSTORE="$(mktemp "$KEYSTORE_DIR/.debug.keystore.XXXXXX")"
+          rm -f "$TMP_KEYSTORE"
+          if ! keytool -genkeypair -v -keystore "$TMP_KEYSTORE" -storepass android -keypass android -alias webforge-debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=WebForge Debug, OU=WebForge, O=WebForge, L=Unknown, ST=Unknown, C=US"; then
+            echo "::error::Could not generate the debug keystore. Failing the build."
+            exit 1
+          fi
+          if [ ! -s "$TMP_KEYSTORE" ]; then
+            echo "::error::keytool did not create a debug keystore. Failing the build."
+            exit 1
+          fi
+          if ! ln "$TMP_KEYSTORE" "$KEYSTORE_PATH"; then
+            echo "::error::Refusing to overwrite existing .webforge/debug.keystore."
+            exit 1
+          fi
+          TMP_WORKTREE="$(mktemp -d)"
+          if ! git worktree add --detach "$TMP_WORKTREE" "$LATEST_SHA" >/dev/null 2>&1; then
+            echo "::error::Could not check out the latest branch head to commit the debug keystore. Failing the build."
+            exit 1
+          fi
+          if [ -e "$TMP_WORKTREE/$KEYSTORE_PATH" ]; then
+            echo "::error::Refusing to overwrite an existing keystore at the latest branch head."
+            exit 1
+          fi
+          mkdir -p "$TMP_WORKTREE/$KEYSTORE_DIR"
+          cp "$KEYSTORE_PATH" "$TMP_WORKTREE/$KEYSTORE_PATH"
+          if ! git -C "$TMP_WORKTREE" add -f -- "$KEYSTORE_PATH"; then
+            echo "::error::Could not stage the debug keystore. Failing the build."
+            exit 1
+          fi
+          if ! git -C "$TMP_WORKTREE" commit -m "Add WebForge debug keystore [skip ci]"; then
+            echo "::error::Could not commit the debug keystore. Failing the build."
+            exit 1
+          fi
+          if ! git -C "$TMP_WORKTREE" push origin "HEAD:refs/heads/$BRANCH"; then
+            echo "::error::Could not push the debug keystore to the repository. Failing the build."
+            exit 1
+          fi
+          echo "Generated and committed a new .webforge/debug.keystore."
+
       - name: Copy manifest build files
         shell: bash
         run: |
@@ -180,6 +260,11 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
+          if [ ! -s "$GITHUB_WORKSPACE/.webforge/debug.keystore" ]; then
+            echo "::error::.webforge/debug.keystore is missing or empty. Failing the build."
+            exit 1
+          fi
+          cp "$GITHUB_WORKSPACE/.webforge/debug.keystore" android/app/webforge-debug.keystore
           node - <<'EOF'
           const fs = require("fs");
           const cfg = JSON.parse(Buffer.from(process.env.WEBFORGE_CONFIG_B64, "base64").toString("utf8"));
@@ -191,6 +276,37 @@ jobs:
             console.error("Could not set versionCode/versionName in " + file);
             process.exit(1);
           }
+          const androidMatch = patched.match(/android\\s*\\{/);
+          if (!androidMatch) {
+            console.error("Could not find android block in " + file);
+            process.exit(1);
+          }
+          const signingConfig = [
+            "",
+            "    signingConfigs {",
+            "        debug {",
+            '            storeFile file("webforge-debug.keystore")',
+            '            storePassword "android"',
+            '            keyAlias "webforge-debug"',
+            '            keyPassword "android"',
+            "        }",
+            "    }",
+          ].join("\\n");
+          const signingAt = androidMatch.index + androidMatch[0].length;
+          patched = patched.slice(0, signingAt) + signingConfig + patched.slice(signingAt);
+          const buildTypesMatch = patched.match(/buildTypes\\s*\\{/);
+          if (!buildTypesMatch) {
+            console.error("Could not find buildTypes block in " + file);
+            process.exit(1);
+          }
+          const debugConfig = [
+            "",
+            "        debug {",
+            "            signingConfig signingConfigs.debug",
+            "        }",
+          ].join("\\n");
+          const debugAt = buildTypesMatch.index + buildTypesMatch[0].length;
+          patched = patched.slice(0, debugAt) + debugConfig + patched.slice(debugAt);
           fs.writeFileSync(file, patched);
           EOF
 

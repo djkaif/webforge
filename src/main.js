@@ -1253,11 +1253,15 @@ class WebForge {
 						: "");
 				const warning = `Warning: the build folder contains sensitive files (${preview}). Uploading will add them to the repository and APK.`;
 				uploadError.textContent = warning;
-				const proceed =
-					typeof window !== "undefined" &&
-					typeof window.confirm === "function"
-						? window.confirm(`${warning}\n\nContinue upload?`)
-						: false;
+				let proceed = false;
+				if (typeof acode !== "undefined" && typeof acode.confirm === "function") {
+					proceed = Boolean(
+						await acode.confirm(
+							"Sensitive files in build folder",
+							`${warning}\n\nContinue upload?`,
+						),
+					);
+				}
 				if (!proceed) {
 					uploadStatus.textContent = "Upload cancelled";
 					uploadStatus.classList.remove("wf-ok");
