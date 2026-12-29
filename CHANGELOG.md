@@ -2,10 +2,11 @@
 
 All notable changes to WebForge are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.1] - 2026-12-29
 
 ### Added
 
+- Install WebForge directly from Acode's **Plugins** section (`Settings → Plugins`, or the **Extensions** tab / **Plugins** in the sidebar)
 - Stable per-repo debug signing key at `.webforge/debug.keystore`: the first build generates it with `keytool`, commits it with `[skip ci]` and pushes it to the private repo; later builds reuse it so APKs from the same repo can install over each other
 - The workflow checks the latest branch head for `.webforge/debug.keystore` before generating a key, so re-running an old workflow run restores the latest key
 - Upload warning before uploading build folders containing `.env`/`.env.*`, keystore files (`.keystore`, `.jks`, `.p12`, `.pfx`) or `node_modules`

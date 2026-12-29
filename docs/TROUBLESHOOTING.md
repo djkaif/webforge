@@ -5,10 +5,10 @@ Quick fixes for common WebForge problems. Setup steps are in the [plugin README]
 ## Plugin and sidebar
 
 **WebForge does not show in Acode**
-Build `plugin.zip` with `npm run build`, install it from Acode → **Extensions** → **Local**, then reload or restart Acode.
+Open Acode → **Settings → Plugins** (or the **Extensions** tab / **Plugins** in the sidebar), find **WebForge** and tap **Install**, then reload or restart Acode. For a local build, run `npm run build` and install `plugin.zip` from **+ → LOCAL**.
 
 **The sidebar icon is missing**
-1. Reinstall the latest `plugin.zip` and restart Acode.
+1. Update or reinstall the latest WebForge from **Settings → Plugins** (or install the latest `plugin.zip`), then restart Acode.
 2. The icon sits **after the built-in sidebar icons**. Scroll the sidebar if needed.
 3. Try the command **WebForge: Open**. If that works, reinstall the plugin and report the issue with your Acode version.
 
@@ -129,7 +129,7 @@ The key is stored at `.webforge/debug.keystore` in your private repo. Anyone wit
 
 Open an issue at [github.com/djkaif/webforge/issues](https://github.com/djkaif/webforge/issues) with:
 
-- Acode version and WebForge version (`1.2.0`)
+- Acode version and WebForge version (`1.2.1`)
 - What you did and the exact error text
 - The failing GitHub Actions step and relevant log lines
 - Fine-grained or classic token (never the token itself)

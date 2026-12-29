@@ -7,7 +7,7 @@
 Turn a static web project into an Android APK using your own private GitHub repository and GitHub Actions. No Android SDK or Gradle on your phone.
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-F97316?style=flat-square" alt="Version 1.2.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.1-F97316?style=flat-square" alt="Version 1.2.1"></a>
   <a href="https://acode.app"><img src="https://img.shields.io/badge/Acode-plugin-C0262B?style=flat-square" alt="Acode plugin"></a>
   <a href="PLUGIN_README.md"><img src="https://img.shields.io/badge/Android-APK-F97316?style=flat-square" alt="Android APK"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-C0262B?style=flat-square" alt="MIT license"></a>
@@ -16,6 +16,14 @@ Turn a static web project into an Android APK using your own private GitHub repo
 [Plugin README](PLUGIN_README.md) · [Get a GitHub token](docs/GITHUB_TOKEN.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
 ## Install in Acode
+
+### Install from Acode Plugins
+
+1. Open Acode → **Settings → Plugins** (or the **Extensions** tab / **Plugins** in the sidebar).
+2. Find **WebForge** and tap **Install**.
+3. Open WebForge from the sidebar icon (after the built-in icons) or run **WebForge: Open**.
+
+### Install from a local `plugin.zip`
 
 Build `plugin.zip` on a computer:
 
@@ -27,7 +35,7 @@ npm run build
 Copy `plugin.zip` to your phone, then:
 
 1. Open Acode → **Extensions** (or **Settings → Plugins**).
-2. Install from **Local** and pick `plugin.zip`.
+2. Tap **+**, choose **LOCAL**, and pick `plugin.zip`.
 3. Open WebForge from the sidebar icon (after the built-in icons) or run **WebForge: Open**.
 
 `plugin.zip` is not committed to the repo. `npm run dev` starts a dev server for live plugin development.
@@ -77,7 +85,7 @@ Copy `plugin.zip` to your phone, then:
 
 Find fixes for sidebar, token, upload, build and APK problems in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
-If you open an issue, include your Acode version, WebForge version (`1.2.0`), the exact error and the failing workflow step. Never post your token or private repo contents.
+If you open an issue, include your Acode version, WebForge version (`1.2.1`), the exact error and the failing workflow step. Never post your token or private repo contents.
 
 ## Development
 
