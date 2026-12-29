@@ -6,6 +6,13 @@
 
 Turn a static web project into an Android APK using your own private GitHub repository and GitHub Actions. No Android SDK or Gradle on your phone.
 
+<p align="center">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.0.1-F97316?style=flat-square" alt="Version 1.0.1"></a>
+  <a href="https://acode.app"><img src="https://img.shields.io/badge/Acode-plugin-C0262B?style=flat-square" alt="Acode plugin"></a>
+  <a href="PLUGIN_README.md"><img src="https://img.shields.io/badge/Android-APK-F97316?style=flat-square" alt="Android APK"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-C0262B?style=flat-square" alt="MIT license"></a>
+</p>
+
 [Plugin README](PLUGIN_README.md) · [Get a GitHub token](docs/GITHUB_TOKEN.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
 ## Install in Acode

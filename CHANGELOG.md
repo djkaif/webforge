@@ -7,6 +7,7 @@ All notable changes to WebForge are documented here. The format follows [Keep a 
 ### Changed
 
 - Moved the banner below the main heading in `README.md` and `PLUGIN_README.md`
+- Added README badges for version, Acode plugin, Android APK and MIT license
 - Updated version references in the docs and rebuilt `plugin.zip` with the updated plugin README
 
 ## [1.0.0] - 2026-12-29
