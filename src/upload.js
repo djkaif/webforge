@@ -46,6 +46,28 @@ export function joinRelativePath(base, name) {
 	return base ? `${base}/${name}` : name;
 }
 
+const SENSITIVE_EXTENSIONS = [".keystore", ".jks", ".p12", ".pfx"];
+
+export function findSensitiveBuildFiles(files) {
+	if (!Array.isArray(files)) return [];
+	const found = [];
+	const seen = new Set();
+	for (const file of files) {
+		const path = String(file?.path || "");
+		if (!path || seen.has(path)) continue;
+		const parts = path.split("/");
+		const base = parts[parts.length - 1].toLowerCase();
+		const isEnv = base === ".env" || base.startsWith(".env.");
+		const isKeystore = SENSITIVE_EXTENSIONS.some((ext) => base.endsWith(ext));
+		const isNodeModules = parts.some((part) => part === "node_modules");
+		if (isEnv || isKeystore || isNodeModules) {
+			seen.add(path);
+			found.push(path);
+		}
+	}
+	return found;
+}
+
 function base64ToUtf8(value) {
 	const binary = atob(String(value).replace(/\s+/g, ""));
 	const bytes = new Uint8Array(binary.length);

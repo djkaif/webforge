@@ -15,7 +15,11 @@ import {
 	validatePat,
 	validateRepoName,
 } from "./github.js";
-import { collectBuildFiles, uploadFilesToRepo } from "./upload.js";
+import {
+	collectBuildFiles,
+	uploadFilesToRepo,
+	findSensitiveBuildFiles,
+} from "./upload.js";
 import { WORKFLOW_PATH, buildWorkflowYaml } from "./workflow.js";
 import {
 	triggerWorkflow,
@@ -1697,6 +1701,27 @@ class WebForge {
 				folder.url,
 			);
 			if (files.length === 0) throw new Error("Build folder is empty");
+			const sensitiveFiles = findSensitiveBuildFiles(files);
+			if (sensitiveFiles.length) {
+				const preview =
+					sensitiveFiles.slice(0, 5).join(", ") +
+					(sensitiveFiles.length > 5
+						? `, +${sensitiveFiles.length - 5} more`
+						: "");
+				const warning = `Warning: the build folder contains sensitive files (${preview}). Uploading will add them to the repository and APK.`;
+				uploadError.textContent = warning;
+				const proceed =
+					typeof window !== "undefined" &&
+					typeof window.confirm === "function"
+						? window.confirm(`${warning}\n\nContinue upload?`)
+						: false;
+				if (!proceed) {
+					uploadStatus.textContent = "Upload cancelled";
+					uploadStatus.classList.remove("wf-ok");
+					return;
+				}
+				uploadError.textContent = "";
+			}
 			const workflowYaml = buildWorkflowYaml(uploadConfig);
 			const workflowFile = {
 				path: WORKFLOW_PATH,

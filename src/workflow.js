@@ -64,14 +64,82 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Prepare Capacitor project
+      - name: Copy manifest build files
         shell: bash
         run: |
           set -euo pipefail
           APP_DIR="$RUNNER_TEMP/webforge-app"
           rm -rf "$APP_DIR"
           mkdir -p "$APP_DIR/www"
-          rsync -a --exclude='.git' --exclude='.github' --exclude='.webforge' ./ "$APP_DIR/www/"
+          if [ ! -f ".webforge/manifest.json" ]; then
+            echo "::error::.webforge/manifest.json is missing. Upload build files with WebForge before running the build."
+            exit 1
+          fi
+          APP_DIR="$APP_DIR" node - <<'EOF'
+          const fs = require("fs");
+          const path = require("path");
+          const manifestFile = path.resolve(".webforge/manifest.json");
+          let manifest;
+          try {
+            manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+          } catch (err) {
+            console.error("::error::Could not read .webforge/manifest.json: " + err.message);
+            process.exit(1);
+          }
+          if (!manifest || !Array.isArray(manifest.files)) {
+            console.error("::error::.webforge/manifest.json is invalid: missing files array.");
+            process.exit(1);
+          }
+          const root = process.cwd();
+          const out = path.join(process.env.APP_DIR, "www");
+          const copied = [];
+          for (const entry of manifest.files) {
+            if (typeof entry !== "string" || !entry) {
+              console.error("::error::.webforge/manifest.json contains an invalid file path.");
+              process.exit(1);
+            }
+            const parts = entry.split("/");
+            if (
+              entry.startsWith("/") ||
+              entry.includes("\\\\") ||
+              parts.some((part) => !part || part === "." || part === "..")
+            ) {
+              console.error("::error::Unsafe path in manifest: " + entry);
+              process.exit(1);
+            }
+            if (parts[0] === ".github" || parts[0] === ".webforge") {
+              console.error("::error::Reserved path in manifest: " + entry);
+              process.exit(1);
+            }
+            const src = path.join(root, ...parts);
+            let stat;
+            try {
+              stat = fs.statSync(src);
+            } catch {
+              console.error("::error::File listed in .webforge/manifest.json is missing: " + entry);
+              process.exit(1);
+            }
+            if (!stat.isFile()) {
+              console.error("::error::Manifest entry is not a file: " + entry);
+              process.exit(1);
+            }
+            const dest = path.join(out, ...parts);
+            fs.mkdirSync(path.dirname(dest), { recursive: true });
+            fs.copyFileSync(src, dest);
+            copied.push(entry);
+          }
+          if (!copied.length) {
+            console.error("::error::.webforge/manifest.json lists no build files.");
+            process.exit(1);
+          }
+          console.log("Copied " + copied.length + " manifest files into the APK web assets.");
+          EOF
+
+      - name: Prepare Capacitor project
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_DIR="$RUNNER_TEMP/webforge-app"
           if [ ! -f "$APP_DIR/www/index.html" ]; then
             echo "::error::index.html was not found at the root of the uploaded build files."
             exit 1

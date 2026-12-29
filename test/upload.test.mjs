@@ -7,6 +7,7 @@ import {
 	bytesToBase64,
 	assertSafeRepoPath,
 	joinRelativePath,
+	findSensitiveBuildFiles,
 } from "../src/upload.js";
 import { GitHubError } from "../src/github.js";
 import { mockFetch } from "./helpers.mjs";
@@ -149,6 +150,41 @@ test("collectBuildFiles walks folders, sorts entries and skips reserved or link 
 	assert.equal(files[1].url, "/build/assets/b.js");
 	assert.equal(files[1].name, "b.js");
 	await assert.rejects(() => collectBuildFiles(null, "/build"), /Filesystem is not available/);
+});
+
+test("findSensitiveBuildFiles flags .env, keystore and node_modules files", () => {
+	assert.deepEqual(findSensitiveBuildFiles(null), []);
+	assert.deepEqual(findSensitiveBuildFiles([]), []);
+	assert.deepEqual(
+		findSensitiveBuildFiles([
+			{ path: "index.html" },
+			{ path: ".env" },
+			{ path: "config/.env.production" },
+			{ path: "debug.keystore" },
+			{ path: "release.jks" },
+			{ path: "certs/app.p12" },
+			{ path: "certs/app.pfx" },
+			{ path: "node_modules/pkg/index.js" },
+			{ path: "assets/node_modules/x.js" },
+			{ path: "node_modules.txt" },
+			{ path: ".envy" },
+			{ path: "keystore.txt" },
+			{ path: ".env" },
+			{ path: "CFG/.ENV" },
+			null,
+		]),
+		[
+			".env",
+			"config/.env.production",
+			"debug.keystore",
+			"release.jks",
+			"certs/app.p12",
+			"certs/app.pfx",
+			"node_modules/pkg/index.js",
+			"assets/node_modules/x.js",
+			"CFG/.ENV",
+		],
+	);
 });
 
 test("upload removes stale files from the previous manifest and keeps unrelated repo files", async () => {
