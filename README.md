@@ -38,18 +38,28 @@ Copy `plugin.zip` to your phone, then:
 2. **Save app details.** Enter the app name, package ID (for example `com.example.app`), version name (`1.0.0`) and version code (`1`), then tap **Validate & save**.
 3. **Pick your build folder.** Choose the static output folder that has `index.html` at its root (`dist`, `build`, `out`, etc.).
 4. **Connect GitHub.** Paste the token, tap **Connect**, then select a private repository or create a new one.
-5. **Tap Upload build files.** WebForge commits your build files, `.github/workflows/webforge-build.yml` and `.webforge/manifest.json`, and the push starts the Android build.
+5. **Tap Upload build files.** If the folder contains `.env` files, keystore files or `node_modules`, WebForge asks you to confirm first. WebForge commits your build files, `.github/workflows/webforge-build.yml` and `.webforge/manifest.json`, and the push starts the Android build.
 6. **Wait for the APK.** The **Android build** section shows live status. On success, tap the APK link, sign in to GitHub in the browser, and download the APK from the release. On failure, open the build log link to see what broke.
 7. **Rebuild if needed.** **Trigger build** reruns the workflow on the files already in the repository. It does not upload local changes; upload again if you changed files locally.
 
 ## What happens when you upload
 
 - Files are sent in one commit, including the generated workflow and an upload manifest.
+- Before upload, WebForge warns about `.env` and `.env.*` files, keystore files (`.keystore`, `.jks`, `.p12`, `.pfx`) and `node_modules`.
 - GitHub Actions uses Capacitor `9.2.1`, Node 24, JDK 21 and Gradle on `ubuntu-latest` to build a debug APK and attach it to a GitHub Release.
-- Files that WebForge uploaded before but that are no longer in your build folder are removed on the next upload. Other repo files stay.
-- `.github` and `.webforge` are left out of the APK's web assets.
+- The APK's web assets contain only files listed in `.webforge/manifest.json`. Other repo files, including `.github`, `.webforge`, README files, `.env` files, keystores and `node_modules`, are not copied in. The build fails if the manifest is missing or a listed file is missing.
+- On the first build, the workflow creates `.webforge/debug.keystore` in your repo with `[skip ci]` and uses it to sign the APK. Later builds reuse that key.
+- Files that WebForge uploaded before but that are no longer in your build folder are removed on the next upload. Other repo files stay, including `.webforge/debug.keystore`.
 - A queued or running build blocks another upload or trigger. Failed and cancelled builds can be rebuilt.
 - Uploading the same files, config and workflow as the last successful build shows **No changes** and reuses the last APK link.
+
+## Debug keystore and signing
+
+- The workflow checks the **latest branch head** for `.webforge/debug.keystore` before generating a key. If the key is missing, it generates one with `keytool`, commits it with `[skip ci]`, and pushes it to your private repo. Re-running an old workflow run restores the key from the latest branch head.
+- An existing keystore is never overwritten. If generating, committing or pushing the key fails, the build fails instead of signing with a temporary key.
+- If `.webforge/debug.keystore` is deleted or the repo is recreated, the next build generates a new key. Restore the old file from git history or a backup to keep updating without uninstalling.
+- **Who can read it:** anyone with read access to your private repository (you, collaborators and GitHub Actions runners), anyone with a token that can read the repo, and anyone who later gets the repo or its history (for example if the repo is made public or a token leaks). The keystore passwords and alias are also in `.github/workflows/webforge-build.yml`. This is a debug signing key, not a Play Store release key.
+- **Current install needs one uninstall:** APKs built before this change used a temporary runner key that was discarded. Back up app data if needed, uninstall the current installed APK once, then install the next APK. After that, builds from the same repo share the key and install over each other.
 
 ## Good to know
 
@@ -61,7 +71,7 @@ Copy `plugin.zip` to your phone, then:
 - **Token storage depends on Acode.** The token is saved only if Acode provides plugin `ctx` secret storage; otherwise it stays in memory until Acode closes. It is never logged or committed.
 - **"No changes" uses local Acode state.** Clearing Acode data or using another phone loses the comparison, so the next upload runs normally.
 - **Stale cleanup needs the manifest.** Files already removed from your build folder before `.webforge/manifest.json` existed are not tracked; delete those from the repo once by hand.
-- **Testing status:** GitHub API and workflow logic are tested with mocks. End-to-end testing on a real phone with a real repository is still in progress.
+- **Testing status:** `npm test` (66 tests) and `npm run build` pass locally, with GitHub API calls and fs access mocked in tests. The updated workflow, including the manifest-only copy and stable debug keystore steps, has not yet run on real GitHub Actions, and end-to-end testing on a real phone with a real repository is still in progress.
 
 ## Troubleshooting
 
@@ -82,8 +92,9 @@ Main files:
 - `src/main.js` — plugin UI and build flow
 - `src/config.js` — app config validation and storage
 - `src/github.js` — GitHub API client
-- `src/upload.js` — file collection, manifest and commit upload
-- `src/workflow.js` — generated Actions workflow
+- `src/upload.js` — file collection, sensitive-file detection, manifest and commit upload
+- `src/workflow.js` — generated Actions workflow (manifest-only copy and stable debug keystore)
+- `src/styles.js` — plugin CSS
 - `src/actions.js` — workflow runs, jobs and releases
 - `src/buildState.js` — active run and "No changes" state
 - `pack-zip.js`, `esbuild.config.mjs` — build and packaging

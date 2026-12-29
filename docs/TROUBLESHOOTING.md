@@ -53,7 +53,10 @@ Use an app name, a dot-separated package ID (like `com.example.app`), a version 
 Pick the build output folder itself (`dist`, `build`, `out`), not its parent. `index.html` must be at the root of that folder.
 
 **`.webforge` folder in the build output**
-WebForge reserves `.webforge/` for its upload manifest. Any `.webforge/` folder in your build output is skipped and is never added to the APK.
+WebForge reserves `.webforge/` for its upload manifest and debug keystore. Any `.webforge/` folder in your build output is skipped and is never added to the APK. The APK's web assets are copied only from the paths listed in `.webforge/manifest.json`.
+
+**A warning says the build folder contains sensitive files**
+WebForge warns before upload when it finds `.env` or `.env.*`, keystore files (`.keystore`, `.jks`, `.p12`, `.pfx`) or any `node_modules` path. Cancel, remove them from the build folder if they are not needed, and upload again. If you confirm, those files are committed to your private repo and can be included in the APK.
 
 **Upload or trigger is blocked**
 A GitHub Actions run is queued or running (`queued`, `in_progress`, `waiting`, `requested` or `pending`). Wait for it to finish, or cancel it in the repo's **Actions** tab. Failed and cancelled runs do not block a rebuild.
@@ -84,8 +87,19 @@ Open the build log link in WebForge or the failed run in the repo's **Actions** 
 **"index.html was not found at the root of the uploaded build files"**
 Choose the folder that directly contains `index.html` and upload again.
 
+**"Copy manifest build files" failed or `.webforge/manifest.json` is missing**
+The workflow copies only files listed in `.webforge/manifest.json` into the APK. Upload again with WebForge to recreate the manifest. A manifest that lists `.github`/`.webforge`, unsafe paths, missing files or no files fails the build by design; do not edit it by hand.
+
+**"Ensure debug keystore" failed**
+The workflow checks the latest branch head and must generate, commit and push `.webforge/debug.keystore` the first time. Check that:
+- `keytool` is available (the JDK setup step must succeed).
+- The workflow has `contents: write` permission and branch protection allows GitHub Actions to push.
+- The branch was not changed by another run while the key was being pushed.
+
+The build fails instead of signing with a temporary key. Fix the permission or branch rule and re-run the job. If the error says the local keystore differs from the latest branch head, an old commit has a different key; do not overwrite it manually. Re-run from the latest branch head or restore the matching key first.
+
 **"Prepare Capacitor project" failed**
-This step installs Capacitor `9.2.1` and creates the Android project. Check the log for the failing command (often a network or package error). Valid app name and package ID are required. Re-run the job if it was a temporary runner error.
+This step installs Capacitor `9.2.1` and creates the Android project. Check the log for the failing command (often a network or package error). Valid app name and package ID are required. It also fails if `.webforge/debug.keystore` is missing or empty. Re-run the job if it was a temporary runner error.
 
 **"Build debug APK with Gradle" failed**
 Open the stack trace in the build log. WebForge supports static web files only — no custom native Android code, Gradle plugins or native changes. If it keeps failing, open an issue with the failed step and log lines.
@@ -98,13 +112,18 @@ The last workflow step creates a GitHub Release with the APK. Check that step in
 **APK link asks for GitHub sign-in**
 The repository is private. Sign in with an account that has access, then download the `.apk` asset from the release. In-app authenticated download is not implemented yet.
 
-**The APK will not install**
+**The APK will not install (signature mismatch)**
+- **Current install needs one uninstall.** APKs built before the stable keystore change used a temporary runner key that was discarded. Back up app data if needed, uninstall the current app once, then install the new APK. After that, builds from the same repo use the same debug key and install over each other.
+- If `.webforge/debug.keystore` was deleted or the repo was recreated, the next build generated a new key. Uninstall once and install the new APK, or restore the old `.webforge/debug.keystore` from git history or a backup and rebuild.
 - Allow installing unknown apps for your browser or file manager.
-- Uninstall any older copy with a different debug signature first.
 - Make sure the download finished and your Android version meets Capacitor's minimum requirement.
 
 **The APK link shows an old build**
 That is the "No changes" behavior. Change a build file or app version and upload again for a new release.
+
+## Debug keystore
+
+The key is stored at `.webforge/debug.keystore` in your private repo. Anyone with read access to that repo (you, collaborators and GitHub Actions runners), anyone with a repo-reading token, and anyone who later gets the repo or its history (for example if the repo is made public or a token leaks) can read it. The keystore passwords and alias are in `.github/workflows/webforge-build.yml`. It is a debug signing key, not a Play Store release key. Never make the repo public or share a token unless you accept that access.
 
 ## Still stuck
 

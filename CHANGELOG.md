@@ -2,6 +2,35 @@
 
 All notable changes to WebForge are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Stable per-repo debug signing key at `.webforge/debug.keystore`: the first build generates it with `keytool`, commits it with `[skip ci]` and pushes it to the private repo; later builds reuse it so APKs from the same repo can install over each other
+- The workflow checks the latest branch head for `.webforge/debug.keystore` before generating a key, so re-running an old workflow run restores the latest key
+- Upload warning before uploading build folders containing `.env`/`.env.*`, keystore files (`.keystore`, `.jks`, `.p12`, `.pfx`) or `node_modules`
+
+### Changed
+
+- APK web assets now contain only files listed in `.webforge/manifest.json`; other repo files such as `.github`, `.webforge`, `.env` files, keystores and `node_modules` are never copied in
+- Build fails clearly if `.webforge/manifest.json` is missing, lists no files, contains unsafe/reserved paths or references missing files
+- Never overwrite an existing `.webforge/debug.keystore`; if generating, committing or pushing the key fails, the build fails instead of signing with a temporary key
+- Cleanup: deleted internal `.README.md`, removed unused `html-tag-js`, moved `acode-plugin-types` to `devDependencies`, and moved plugin CSS from `src/main.js` to `src/styles.js`
+
+### Fixed
+
+- Sensitive-file warning now uses Acode's documented `acode.confirm` dialog instead of `window.confirm`
+
+### Notes
+
+- Anyone with read access to the private repo (you, collaborators and GitHub Actions runners), anyone with a repo-reading token, or anyone who later gets the repo/history can read `.webforge/debug.keystore`; the keystore passwords and alias are in `.github/workflows/webforge-build.yml`. It is a debug key, not a Play Store release key.
+- The current install from before this change was signed with a temporary key that was discarded, so uninstall it once (back up app data first if needed) before installing the next APK. After that, builds from the same repo share the key.
+
+### Testing
+
+- `npm test` passes 66/66 tests locally and `npm run build` succeeds locally
+- The updated workflow, including the manifest-only copy and stable debug keystore steps, has not yet been run on real GitHub Actions
+
 ## [1.2.0] - 2026-12-29
 
 ### Changed
