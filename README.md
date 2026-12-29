@@ -1,8 +1,8 @@
+# WebForge
+
 <p align="center">
   <img src="assets/banner.png" alt="WebForge: turn your web project into an Android APK" width="100%">
 </p>
-
-# WebForge
 
 Turn a static web project into an Android APK using your own private GitHub repository and GitHub Actions. No Android SDK or Gradle on your phone.
 
