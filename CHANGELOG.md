@@ -2,6 +2,12 @@
 
 All notable changes to WebForge are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-29
+
+### Changed
+
+- Redesigned the plugin UI/UX: numbered step cards, field hints, status pills, prominent build-log and APK download cards, a sticky save bar, responsive mobile layout and improved accessibility
+
 ## [1.0.1] - 2026-12-29
 
 ### Changed

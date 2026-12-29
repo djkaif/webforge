@@ -68,87 +68,194 @@ function formatSize(bytes) {
 const CSS = `
 #webforge-page {
 	--wf-primary: #F97316;
+	--wf-primary-soft: rgba(249, 115, 22, 0.14);
 	--wf-secondary: #C0262B;
 	--wf-bg: var(--secondary-color, #1e1e1e);
 	--wf-text: var(--primary-text-color, #e8e8e8);
 	--wf-muted: var(--secondary-text-color, #9a9a9a);
 	--wf-border: var(--border-color, #3a3a3a);
 	--wf-input: var(--input-bg, #2a2a2a);
+	--wf-ok: #6fcf97;
+	--wf-danger: #ff8a8f;
+	--wf-warn: #f0b35a;
+}
+#webforge-page,
+#webforge-page * {
+	box-sizing: border-box;
 }
 #webforge-page .webforge-page {
-	padding: 14px;
+	padding: 14px 14px calc(22px + env(safe-area-inset-bottom, 0px));
 	color: var(--wf-text);
 	font-size: 14px;
-	line-height: 1.4;
-	max-width: 640px;
+	line-height: 1.45;
+	max-width: 680px;
 	margin: 0 auto;
+	-webkit-tap-highlight-color: transparent;
 }
 #webforge-page .wf-header {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: 12px;
+	padding: 16px;
 	margin-bottom: 14px;
+	border-radius: 16px;
+	border: 1px solid rgba(249, 115, 22, 0.28);
+	background: linear-gradient(135deg, rgba(249, 115, 22, 0.18), rgba(192, 38, 43, 0.1));
 }
 #webforge-page .wf-mark {
-	width: 8px;
-	height: 30px;
-	border-radius: 4px;
-	background: linear-gradient(180deg, var(--wf-primary), var(--wf-secondary));
+	flex: 0 0 auto;
+	width: 44px;
+	height: 44px;
+	border-radius: 13px;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(135deg, var(--wf-primary), var(--wf-secondary));
+	box-shadow: 0 4px 12px rgba(192, 38, 43, 0.28);
+}
+#webforge-page .wf-logo {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
 }
 #webforge-page h2 {
 	margin: 0;
-	font-size: 20px;
+	font-size: 21px;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
 }
 #webforge-page p.wf-sub {
-	margin: 2px 0 0;
+	margin: 3px 0 0;
 	color: var(--wf-muted);
-	font-size: 12px;
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+#webforge-page p.wf-sub.wf-spaced {
+	margin: 0 0 10px;
+}
+#webforge-page .wf-card > p.wf-sub:not(.wf-spaced) {
+	margin-top: 8px;
+}
+#webforge-page .wf-folder + .wf-sub {
+	margin-top: 8px;
 }
 #webforge-page .wf-card {
 	background: var(--wf-bg);
 	border: 1px solid var(--wf-border);
-	border-radius: 10px;
-	padding: 12px;
+	border-radius: 16px;
+	padding: 16px;
+	margin-bottom: 12px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+#webforge-page .wf-card-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
 	margin-bottom: 12px;
 }
-#webforge-page .wf-card h3 {
-	margin: 0 0 10px;
-	font-size: 13px;
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
+#webforge-page .wf-step {
+	flex: 0 0 auto;
+	width: 24px;
+	height: 24px;
+	border-radius: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px;
+	font-weight: 700;
 	color: var(--wf-primary);
+	background: var(--wf-primary-soft);
+	border: 1px solid rgba(249, 115, 22, 0.25);
+}
+#webforge-page .wf-card h3 {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.3;
+	color: var(--wf-text);
 }
 #webforge-page label {
 	display: block;
-	margin-bottom: 10px;
+	margin-bottom: 12px;
 }
-#webforge-page label > span {
+#webforge-page label > span:first-child {
 	display: block;
-	margin-bottom: 4px;
-	font-size: 12px;
+	margin-bottom: 5px;
+	font-size: 12.5px;
+	font-weight: 600;
 	color: var(--wf-muted);
+}
+#webforge-page .wf-hint {
+	display: block;
+	margin-top: 5px;
+	font-size: 11.5px;
+	line-height: 1.4;
+	color: var(--wf-muted);
+	opacity: 0.88;
 }
 #webforge-page input[type="text"],
 #webforge-page input[type="number"],
 #webforge-page input[type="password"],
 #webforge-page select {
 	width: 100%;
-	box-sizing: border-box;
-	padding: 9px 10px;
+	min-height: 44px;
+	padding: 10px 12px;
 	border: 1px solid var(--wf-border);
-	border-radius: 6px;
+	border-radius: 10px;
 	background: var(--wf-input);
 	color: var(--wf-text);
-	font-size: 14px;
+	font-family: inherit;
+	font-size: 15px;
+	line-height: 1.3;
 	outline: none;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+#webforge-page input::placeholder {
+	color: var(--wf-muted);
+	opacity: 0.72;
 }
 #webforge-page input:focus,
 #webforge-page select:focus {
 	border-color: var(--wf-primary);
+	box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
 }
 #webforge-page input.wf-invalid,
 #webforge-page select.wf-invalid {
-	border-color: var(--wf-secondary);
+	border-color: var(--wf-danger);
+	box-shadow: 0 0 0 3px rgba(255, 138, 143, 0.14);
+}
+#webforge-page .wf-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 10px;
+}
+#webforge-page .wf-row label {
+	margin-bottom: 0;
+}
+#webforge-page .wf-folder {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 8px;
+}
+#webforge-page .wf-folder-path {
+	min-width: 0;
+	padding: 10px 12px;
+	border: 1px dashed var(--wf-border);
+	border-radius: 10px;
+	background: var(--wf-input);
+	overflow-wrap: anywhere;
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+#webforge-page .wf-folder-path.wf-empty {
+	color: var(--wf-muted);
+	font-style: italic;
+}
+#webforge-page .wf-folder-path.wf-invalid {
+	border-color: var(--wf-danger);
 }
 #webforge-page .wf-inline {
 	display: flex;
@@ -157,124 +264,273 @@ const CSS = `
 	flex-wrap: wrap;
 }
 #webforge-page .wf-inline input {
-	flex: 1 1 180px;
+	flex: 1 1 200px;
 	min-width: 0;
 }
-#webforge-page .wf-github-status {
-	margin: 2px 0 10px;
-	font-size: 12px;
-	color: var(--wf-muted);
-	overflow-wrap: anywhere;
-}
-#webforge-page .wf-github-status.wf-ok {
-	color: #6fcf97;
-}
-#webforge-page .wf-repo-selected {
-	margin: 8px 0 0;
-	font-size: 12px;
-	color: var(--wf-muted);
-	overflow-wrap: anywhere;
-}
-#webforge-page .wf-repo-selected.wf-ok {
-	color: #6fcf97;
-}
-#webforge-page .wf-sub.wf-spaced {
-	margin: 8px 0 10px;
-}
-#webforge-page .wf-github-connected .wf-actions {
-	margin-bottom: 10px;
-}
-#webforge-page .wf-error {
-	display: block;
-	min-height: 15px;
-	margin-top: 3px;
-	color: #ff8a8f;
-	font-size: 11px;
-}
-#webforge-page .wf-row {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 10px;
-}
-#webforge-page .wf-folder {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-#webforge-page .wf-folder-path {
-	flex: 1 1 160px;
-	min-width: 0;
-	padding: 8px 10px;
-	border: 1px dashed var(--wf-border);
-	border-radius: 6px;
-	background: var(--wf-input);
-	overflow-wrap: anywhere;
-	font-size: 13px;
-}
-#webforge-page .wf-folder-path.wf-empty {
-	color: var(--wf-muted);
-	font-style: italic;
+#webforge-page .wf-inline button {
+	flex: 0 0 auto;
 }
 #webforge-page button {
-	border: 0;
-	border-radius: 7px;
-	padding: 9px 14px;
+	min-height: 42px;
+	padding: 9px 15px;
+	border: 1px solid var(--wf-border);
+	border-radius: 10px;
+	font-family: inherit;
 	font-size: 14px;
 	font-weight: 600;
+	line-height: 1.2;
 	cursor: pointer;
 	background: var(--wf-input);
 	color: var(--wf-text);
+	transition: filter 0.15s ease, transform 0.1s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+#webforge-page button:not(:disabled):active {
+	transform: scale(0.98);
+}
+#webforge-page button:focus-visible {
+	outline: 2px solid var(--wf-primary);
+	outline-offset: 2px;
 }
 #webforge-page button.wf-primary {
-	background: var(--wf-primary);
+	border-color: transparent;
 	color: #fff;
+	background: linear-gradient(135deg, var(--wf-primary), #ea580c);
+	box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
+}
+#webforge-page button.wf-primary:not(:disabled):hover {
+	filter: brightness(1.06);
 }
 #webforge-page button.wf-danger {
+	border-color: transparent;
 	background: var(--wf-secondary);
 	color: #fff;
 }
+#webforge-page button.wf-ghost {
+	background: transparent;
+	border-color: var(--wf-border);
+	color: var(--wf-text);
+}
+#webforge-page button.wf-ghost:not(:disabled):hover {
+	border-color: var(--wf-primary);
+	color: var(--wf-primary);
+}
 #webforge-page button:disabled {
-	opacity: 0.55;
+	opacity: 0.5;
 	cursor: not-allowed;
 }
 #webforge-page .wf-actions {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: 8px;
 	flex-wrap: wrap;
 }
-#webforge-page .wf-status {
-	font-size: 12px;
+#webforge-page .wf-github-connected .wf-actions {
+	margin-bottom: 10px;
+}
+#webforge-page .wf-github-connected .wf-actions > button {
+	flex: 1 1 0;
+}
+#webforge-page .wf-github-status {
+	margin: 8px 0 10px;
+	padding: 9px 12px;
+	border: 1px solid var(--wf-border);
+	border-radius: 10px;
+	background: var(--wf-input);
+	font-size: 12.5px;
+	line-height: 1.45;
 	color: var(--wf-muted);
+	overflow-wrap: anywhere;
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+#webforge-page .wf-github-status::before {
+	content: "";
+	flex: 0 0 auto;
+	width: 8px;
+	height: 8px;
+	margin-top: 4px;
+	border-radius: 50%;
+	background: var(--wf-muted);
+}
+#webforge-page .wf-github-status.wf-ok {
+	color: var(--wf-ok);
+	border-color: rgba(111, 207, 151, 0.35);
+	background: rgba(111, 207, 151, 0.08);
+}
+#webforge-page .wf-github-status.wf-ok::before {
+	background: var(--wf-ok);
+}
+#webforge-page .wf-repo-selected {
+	margin: 8px 0 0;
+	font-size: 12.5px;
+	line-height: 1.45;
+	color: var(--wf-muted);
+	overflow-wrap: anywhere;
+}
+#webforge-page .wf-repo-selected.wf-ok {
+	color: var(--wf-ok);
+}
+#webforge-page .wf-error {
+	display: block;
+	margin-top: 5px;
+	color: var(--wf-danger);
+	font-size: 12px;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+#webforge-page .wf-error:empty {
+	display: none;
+}
+#webforge-page .wf-help-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0 0 8px;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--wf-primary);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+#webforge-page .wf-help-link::after {
+	content: "\\2197";
+	font-size: 12px;
+}
+#webforge-page .wf-help-link:hover {
+	text-decoration: underline;
+}
+#webforge-page .wf-help-link:focus-visible {
+	outline: 2px solid var(--wf-primary);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+#webforge-page .wf-status {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	font-size: 12px;
+	line-height: 1.4;
+	text-align: center;
+	color: var(--wf-warn);
+}
+#webforge-page .wf-status::before {
+	content: "";
+	flex: 0 0 auto;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--wf-warn);
 }
 #webforge-page .wf-status.wf-ok {
-	color: #6fcf97;
+	color: var(--wf-ok);
+}
+#webforge-page .wf-status.wf-ok::before {
+	background: var(--wf-ok);
+}
+#webforge-page .wf-link {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin-top: 10px;
+	padding: 11px 13px;
+	border: 1px solid rgba(249, 115, 22, 0.35);
+	border-radius: 11px;
+	background: var(--wf-primary-soft);
+	color: var(--wf-primary);
+	font-size: 13.5px;
+	font-weight: 700;
+	line-height: 1.35;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+#webforge-page .wf-link:hover {
+	border-color: var(--wf-primary);
+}
+#webforge-page .wf-link:focus-visible {
+	outline: 2px solid var(--wf-primary);
+	outline-offset: 2px;
+}
+#webforge-page .wf-link-title::after {
+	content: " \\2197";
+	font-weight: 400;
+}
+#webforge-page .wf-link-url {
+	display: block;
+	font-size: 11px;
+	font-weight: 400;
+	color: var(--wf-muted);
+	text-decoration: underline;
+	overflow-wrap: anywhere;
+}
+#webforge-page #wf-apk-link {
+	border-color: rgba(111, 207, 151, 0.4);
+	background: rgba(111, 207, 151, 0.1);
+}
+#webforge-page #wf-apk-link .wf-link-title {
+	color: var(--wf-ok);
+}
+#webforge-page .wf-build-note {
+	margin: 10px 0 0;
+	padding: 9px 11px;
+	border-radius: 9px;
+	border-left: 3px solid var(--wf-primary);
+	background: var(--wf-input);
+	font-size: 11.5px;
+	line-height: 1.5;
+	color: var(--wf-muted);
+}
+#webforge-page .wf-footer {
+	position: sticky;
+	bottom: 8px;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 4px;
+	padding: 10px;
+	border: 1px solid var(--wf-border);
+	border-radius: 14px;
+	background: var(--wf-bg);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+#webforge-page .wf-footer button {
+	width: 100%;
 }
 #webforge-page [hidden] {
 	display: none !important;
 }
-#webforge-page .wf-link {
-	display: block;
-	margin-top: 6px;
-	font-size: 12px;
-	color: var(--wf-primary);
-	overflow-wrap: anywhere;
-	text-decoration: underline;
+@media (max-width: 420px) {
+	#webforge-page .wf-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	#webforge-page .wf-folder {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+	#webforge-page .wf-folder-path {
+		grid-column: 1 / -1;
+	}
 }
-#webforge-page .wf-build-note {
-	margin: 8px 0 0;
-	font-size: 11px;
-	color: var(--wf-muted);
+@media (max-width: 340px) {
+	#webforge-page .wf-inline {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	#webforge-page .wf-inline button {
+		width: 100%;
+	}
 }
 `;
 
 function ensureStyle() {
-	if (document.getElementById(STYLE_ID)) return;
-	const style = document.createElement("style");
-	style.id = STYLE_ID;
+	let style = document.getElementById(STYLE_ID);
+	if (!style) {
+		style = document.createElement("style");
+		style.id = STYLE_ID;
+		document.head.appendChild(style);
+	}
 	style.textContent = CSS;
-	document.head.appendChild(style);
 }
 
 class WebForge {
@@ -371,11 +627,31 @@ class WebForge {
 		return el;
 	}
 
-	field(labelText, input, errorId) {
-		return this.el("label", {}, [
+	field(labelText, input, errorId, hintText = "") {
+		const children = [
 			this.el("span", { text: labelText }),
 			input,
+		];
+		if (hintText) {
+			children.push(this.el("span", { className: "wf-hint", text: hintText }));
+		}
+		children.push(
 			this.el("span", { className: "wf-error", id: errorId, role: "alert" }),
+		);
+		return this.el("label", {}, children);
+	}
+
+	card(step, title, children) {
+		return this.el("section", { className: "wf-card" }, [
+			this.el("div", { className: "wf-card-head" }, [
+				this.el("span", {
+					className: "wf-step",
+					text: String(step),
+					"aria-hidden": "true",
+				}),
+				this.el("h3", { text: title }),
+			]),
+			...children,
 		]);
 	}
 
@@ -421,6 +697,7 @@ class WebForge {
 		const clearBtn = this.el("button", {
 			id: "wf-clear-folder",
 			type: "button",
+			className: "wf-ghost",
 			text: "Clear",
 		});
 		const folderPath = this.el("div", {
@@ -436,7 +713,7 @@ class WebForge {
 
 		const tokenHelp = this.el("a", {
 			id: "wf-token-help",
-			className: "wf-link",
+			className: "wf-help-link",
 			href: TOKEN_DOCS_URL,
 			text: "How to get a token",
 		});
@@ -466,16 +743,20 @@ class WebForge {
 		const githubStatus = this.el("div", {
 			id: "wf-github-status",
 			className: "wf-github-status",
+			role: "status",
+			"aria-live": "polite",
 			text: "Not connected",
 		});
 		const disconnectBtn = this.el("button", {
 			id: "wf-disconnect",
 			type: "button",
+			className: "wf-ghost",
 			text: "Disconnect",
 		});
 		const refreshBtn = this.el("button", {
 			id: "wf-refresh-repos",
 			type: "button",
+			className: "wf-ghost",
 			text: "Refresh repos",
 		});
 		const repoSelect = this.el("select", { id: "wf-repo-select" });
@@ -487,6 +768,8 @@ class WebForge {
 		const repoSelected = this.el("p", {
 			id: "wf-repo-selected",
 			className: "wf-repo-selected",
+			role: "status",
+			"aria-live": "polite",
 			text: "No repository selected",
 		});
 		const newRepoInput = this.el("input", {
@@ -532,6 +815,8 @@ class WebForge {
 		const uploadStatus = this.el("div", {
 			id: "wf-upload-status",
 			className: "wf-github-status",
+			role: "status",
+			"aria-live": "polite",
 			text: "No build uploaded yet",
 		});
 		const uploadError = this.el("span", {
@@ -549,6 +834,8 @@ class WebForge {
 		const buildStatus = this.el("div", {
 			id: "wf-build-status",
 			className: "wf-github-status",
+			role: "status",
+			"aria-live": "polite",
 			text: "No build started yet",
 		});
 		const buildError = this.el("span", {
@@ -576,6 +863,8 @@ class WebForge {
 		const status = this.el("span", {
 			id: "wf-status",
 			className: "wf-status",
+			role: "status",
+			"aria-live": "polite",
 		});
 
 		this.els = {
@@ -615,7 +904,13 @@ class WebForge {
 
 		return this.el("div", { className: "webforge-page" }, [
 			this.el("div", { className: "wf-header" }, [
-				this.el("div", { className: "wf-mark" }),
+				this.el("div", { className: "wf-mark", "aria-hidden": "true" }, [
+					this.el("img", {
+						className: "wf-logo",
+						src: `${this.baseUrl || ""}icon.png`,
+						alt: "",
+					}),
+				]),
 				this.el("div", {}, [
 					this.el("h2", { text: "WebForge" }),
 					this.el("p", {
@@ -624,17 +919,35 @@ class WebForge {
 					}),
 				]),
 			]),
-			this.el("section", { className: "wf-card" }, [
-				this.el("h3", { text: "App configuration" }),
-				this.field("App name", appName, "wf-app-name-error"),
-				this.field("Package ID (applicationId)", packageId, "wf-package-id-error"),
+			this.card(1, "App configuration", [
+				this.field(
+					"App name",
+					appName,
+					"wf-app-name-error",
+					"Shown under the app icon on Android.",
+				),
+				this.field(
+					"Package ID (applicationId)",
+					packageId,
+					"wf-package-id-error",
+					"Unique reverse-domain ID, e.g. com.example.myapp.",
+				),
 				this.el("div", { className: "wf-row" }, [
-					this.field("Version name", versionName, "wf-version-name-error"),
-					this.field("Version code", versionCode, "wf-version-code-error"),
+					this.field(
+						"Version name",
+						versionName,
+						"wf-version-name-error",
+						"Visible version, e.g. 1.0.0.",
+					),
+					this.field(
+						"Version code",
+						versionCode,
+						"wf-version-code-error",
+						"Increase for each release.",
+					),
 				]),
 			]),
-			this.el("section", { className: "wf-card" }, [
-				this.el("h3", { text: "Build folder" }),
+			this.card(2, "Build folder", [
 				this.el("div", { className: "wf-folder" }, [
 					folderPath,
 					pickBtn,
@@ -646,8 +959,7 @@ class WebForge {
 					text: "Pick the static build output folder (for example dist, build or out).",
 				}),
 			]),
-			this.el("section", { className: "wf-card" }, [
-				this.el("h3", { text: "GitHub private repository" }),
+			this.card(3, "GitHub private repository", [
 				this.el("p", {
 					className: "wf-sub wf-spaced",
 					text: "Paste your GitHub token",
@@ -658,8 +970,7 @@ class WebForge {
 				githubStatus,
 				connectedSection,
 			]),
-			this.el("section", { className: "wf-card" }, [
-				this.el("h3", { text: "Upload build files" }),
+			this.card(4, "Upload build files", [
 				this.el("p", {
 					className: "wf-sub wf-spaced",
 					text: "Uploads the selected build folder and the GitHub Actions workflow (.github/workflows/webforge-build.yml) as one commit. Other repo files are kept, stale files from earlier WebForge uploads are removed, and the push starts the APK build.",
@@ -668,8 +979,7 @@ class WebForge {
 				uploadStatus,
 				uploadError,
 			]),
-			this.el("section", { className: "wf-card" }, [
-				this.el("h3", { text: "Android build" }),
+			this.card(5, "Android build", [
 				this.el("p", {
 					className: "wf-sub wf-spaced",
 					text: "Uploading build files starts a GitHub Actions build on push. Use Trigger build to run the workflow again. Status, failed steps and the APK link appear here.",
@@ -684,7 +994,7 @@ class WebForge {
 					text: "The APK link opens the private GitHub Release in your browser. Sign in to GitHub if prompted.",
 				}),
 			]),
-			this.el("div", { className: "wf-actions" }, [saveBtn, status]),
+			this.el("div", { className: "wf-footer" }, [saveBtn, status]),
 		]);
 	}
 
@@ -733,7 +1043,7 @@ class WebForge {
 	markValid(errorId, message) {
 		const errorEl = document.getElementById(errorId);
 		if (errorEl) errorEl.textContent = message;
-		const input = errorEl?.previousElementSibling;
+		const input = errorEl?.parentElement?.querySelector("input, select");
 		if (input && input.classList) input.classList.toggle("wf-invalid", Boolean(message));
 	}
 
@@ -1480,8 +1790,23 @@ class WebForge {
 			linkEl.textContent = "";
 			return;
 		}
+		let title = String(text ?? "").trim();
+		let urlText = value;
+		const urlIndex = title.lastIndexOf(value);
+		if (urlIndex >= 0) {
+			urlText = title.slice(urlIndex).trim();
+			title = title
+				.slice(0, urlIndex)
+				.trim()
+				.replace(/[:\-–—\s]+$/, "");
+		}
+		if (!title) title = "Open on GitHub";
 		linkEl.href = value;
-		linkEl.textContent = text || value;
+		linkEl.textContent = "";
+		linkEl.append(
+			this.el("span", { className: "wf-link-title", text: title }),
+			this.el("span", { className: "wf-link-url", text: urlText }),
+		);
 		linkEl.hidden = false;
 	}
 

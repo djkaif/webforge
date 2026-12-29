@@ -110,7 +110,7 @@ That is the "No changes" behavior. Change a build file or app version and upload
 
 Open an issue at [github.com/djkaif/webforge/issues](https://github.com/djkaif/webforge/issues) with:
 
-- Acode version and WebForge version (`1.0.1`)
+- Acode version and WebForge version (`1.2.0`)
 - What you did and the exact error text
 - The failing GitHub Actions step and relevant log lines
 - Fine-grained or classic token (never the token itself)

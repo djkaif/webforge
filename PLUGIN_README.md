@@ -6,6 +6,13 @@
 
 Turn a static web project into an Android APK using your own private GitHub repository and GitHub Actions. No Android SDK or Gradle on your phone.
 
+<p align="center">
+  <a href="https://github.com/djkaif/webforge/blob/main/CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-F97316?style=flat-square" alt="Version 1.2.0"></a>
+  <a href="https://acode.app"><img src="https://img.shields.io/badge/Acode-plugin-C0262B?style=flat-square" alt="Acode plugin"></a>
+  <a href="https://github.com/djkaif/webforge"><img src="https://img.shields.io/badge/Android-APK-F97316?style=flat-square" alt="Android APK"></a>
+  <a href="https://github.com/djkaif/webforge/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-C0262B?style=flat-square" alt="MIT license"></a>
+</p>
+
 **Links:** [Source and docs](https://github.com/djkaif/webforge) · [Get a GitHub token](https://github.com/djkaif/webforge/blob/main/docs/GITHUB_TOKEN.md) · [Troubleshooting](https://github.com/djkaif/webforge/blob/main/docs/TROUBLESHOOTING.md)
 
 ## Before you start
@@ -48,7 +55,7 @@ You need:
 
 ## If something goes wrong
 
-Read [Troubleshooting](https://github.com/djkaif/webforge/blob/main/docs/TROUBLESHOOTING.md). If it is not covered, open an issue at [github.com/djkaif/webforge/issues](https://github.com/djkaif/webforge/issues) with your Acode version, the error text and the failing step. Never post your token or private repo contents.
+Read [Troubleshooting](https://github.com/djkaif/webforge/blob/main/docs/TROUBLESHOOTING.md). If it is not covered, open an issue at [github.com/djkaif/webforge/issues](https://github.com/djkaif/webforge/issues) with your Acode version, WebForge version (`1.2.0`), the error text and the failing step. Never post your token or private repo contents.
 
 ## License
 
